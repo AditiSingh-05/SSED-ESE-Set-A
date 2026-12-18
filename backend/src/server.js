@@ -2,10 +2,16 @@ import express from 'express';
 import cors from 'cors';
 import pg from 'pg';
 import client from 'prom-client';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 2000,
+  query_timeout: 2000
+});
+pool.on('error', err => console.error('Idle database connection failed:', err.message));
 app.use(cors());
 app.use(express.json());
 
@@ -15,8 +21,9 @@ const httpRequests = new client.Counter({
   labelNames: ['method', 'route', 'status_code']
 });
 app.use((req, res, next) => {
+  if (req.path === '/health' || req.path === '/metrics') return next();
   res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
+    method: req.method, route: req.route?.path || 'unmatched', status_code: String(res.statusCode)
   }));
   next();
 });
@@ -34,7 +41,13 @@ async function initDb() {
   }
 }
 
-app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/health', async (req, res) => {
+  if (req.query.probe === 'readiness') {
+    try { await pool.query('SELECT 1'); }
+    catch { return res.status(503).json({ status: 'database unavailable' }); }
+  }
+  res.json({ status: 'ok' });
+});
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
   catch (e) { next(e); }
@@ -59,5 +72,21 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
-  .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+async function start() {
+  for (let attempt = 1; attempt <= 15; attempt++) {
+    try {
+      await initDb();
+      app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`));
+      return;
+    } catch (err) {
+      if (attempt === 15) throw err;
+      console.error(`Waiting for PostgreSQL (attempt ${attempt}): ${err.message}`);
+      await delay(2000);
+    }
+  }
+}
+
+start().catch(err => {
+  console.error('Database initialization failed:', err.message);
+  process.exit(1);
+});

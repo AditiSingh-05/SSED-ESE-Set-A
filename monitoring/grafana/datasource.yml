@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Bookstore Prometheus
+    uid: bookstore-prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus.bookstore.svc.cluster.local:9090
+    isDefault: true
+    editable: false
