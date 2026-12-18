@@ -16,7 +16,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: backend
-          image: localhost:5000/set-a-bookstore-backend:1.0.0
+          image: docker.io/aditisingh1510/set-a-bookstore-backend:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

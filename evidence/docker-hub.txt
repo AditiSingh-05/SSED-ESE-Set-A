@@ -1,0 +1,8 @@
+Docker Hub publication and live rollout verification | 2026-12-18 05:08:47Z
+Anonymous registry manifest HTTP 200: aditisingh1510/set-a-bookstore-frontend:1.0.0 sha256:48223c620059a960390004743f6c4fdecf33ec0ee6b32bef0dd3adfca75b69e0
+Ready Pod frontend-d5fdd9794-vfpf4: docker.io/aditisingh1510/set-a-bookstore-frontend@sha256:48223c620059a960390004743f6c4fdecf33ec0ee6b32bef0dd3adfca75b69e0
+Anonymous registry manifest HTTP 200: aditisingh1510/set-a-bookstore-backend:1.0.0 sha256:1d88d37f221c68905ec077181315d6c235e7816c6c3a283abae27ffb14ded114
+Ready Pod backend-7d4d84b9df-lhlzp: docker.io/aditisingh1510/set-a-bookstore-backend@sha256:1d88d37f221c68905ec077181315d6c235e7816c6c3a283abae27ffb14ded114
+Catalogue HTTP 200: 3 books
+Demo order HTTP 201: {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797570538121"}
+Backend metrics via the Kubernetes Service proxy: http_requests_total present
