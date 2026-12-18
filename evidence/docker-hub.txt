@@ -6,3 +6,10 @@ Ready Pod backend-7d4d84b9df-lhlzp: docker.io/aditisingh1510/set-a-bookstore-bac
 Catalogue HTTP 200: 3 books
 Demo order HTTP 201: {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797570538121"}
 Backend metrics via the Kubernetes Service proxy: http_requests_total present
+
+Frontend UI release verification | 2026-12-18 05:36:04Z
+Anonymous registry manifest HTTP 200: aditisingh1510/set-a-bookstore-frontend:1.1.0 sha256:8ec885ad8be6ba499d903cad09c7b9001c1febff66a7c1b973ae635d4afe9cd4
+Ready Pod frontend-58f9cc98dc-6bnqr: docker.io/aditisingh1510/set-a-bookstore-frontend@sha256:8ec885ad8be6ba499d903cad09c7b9001c1febff66a7c1b973ae635d4afe9cd4
+desktop: catalogue HTTP 200, images decoded, no overflow, demo order HTTP 201
+mobile: catalogue HTTP 200, images decoded, no overflow, demo order HTTP 201
+Prometheus scrape targets UP after frontend rollout: 3

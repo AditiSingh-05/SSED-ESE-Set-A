@@ -16,7 +16,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: frontend
-          image: docker.io/aditisingh1510/set-a-bookstore-frontend:1.0.0
+          image: docker.io/aditisingh1510/set-a-bookstore-frontend:1.1.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

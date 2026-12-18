@@ -22,7 +22,7 @@ Use Docker, `kubectl`, Kind and a default StorageClass. The Kubernetes manifests
 
 | Image | Docker Hub | Verified manifest digest |
 |---|---|---|
-| `aditisingh1510/set-a-bookstore-frontend:1.0.0` | [Frontend tags](https://hub.docker.com/r/aditisingh1510/set-a-bookstore-frontend/tags) | `sha256:48223c620059a960390004743f6c4fdecf33ec0ee6b32bef0dd3adfca75b69e0` |
+| `aditisingh1510/set-a-bookstore-frontend:1.1.0` | [Frontend tags](https://hub.docker.com/r/aditisingh1510/set-a-bookstore-frontend/tags) | `sha256:8ec885ad8be6ba499d903cad09c7b9001c1febff66a7c1b973ae635d4afe9cd4` |
 | `aditisingh1510/set-a-bookstore-backend:1.0.0` | [Backend tags](https://hub.docker.com/r/aditisingh1510/set-a-bookstore-backend/tags) | `sha256:1d88d37f221c68905ec077181315d6c235e7816c6c3a283abae27ffb14ded114` |
 
 Use the name of your cluster in place of `ssed-preflight`.
@@ -39,9 +39,9 @@ kubectl -n bookstore get pods,svc,pvc
 To rebuild and publish to a registry account you control, substitute your own namespace below and update the two Deployment image references. On non-amd64 hosts, build images for the cluster's architecture.
 
 ```sh
-docker build -t YOUR_DOCKER_HUB_ID/set-a-bookstore-frontend:1.0.0 ./frontend
+docker build -t YOUR_DOCKER_HUB_ID/set-a-bookstore-frontend:1.1.0 ./frontend
 docker build -t YOUR_DOCKER_HUB_ID/set-a-bookstore-backend:1.0.0 ./backend
-docker push YOUR_DOCKER_HUB_ID/set-a-bookstore-frontend:1.0.0
+docker push YOUR_DOCKER_HUB_ID/set-a-bookstore-frontend:1.1.0
 docker push YOUR_DOCKER_HUB_ID/set-a-bookstore-backend:1.0.0
 ```
 
@@ -78,7 +78,8 @@ To reproduce the alert in a disposable bookstore namespace, keep a direct loopba
 
 ## Evidence
 
-- The original local registry test, API checks and persistence result are recorded in [deployment.txt](evidence/deployment.txt). [Docker Hub verification](evidence/docker-hub.txt) records the public registry checks and the subsequent rollout of the same image digests.
+- The original local registry test, API checks and persistence result are recorded in [deployment.txt](evidence/deployment.txt). [Docker Hub verification](evidence/docker-hub.txt) records both public releases and their rollouts.
+- The updated storefront includes generated book photography. See the [desktop catalogue](evidence/storefront-desktop.png), [mobile catalogue](evidence/storefront-mobile.png), and [successful demo order](evidence/storefront-order.png).
 - Screenshots and the dashboard JSON export are in [evidence](evidence/).
 - The [dashboard](evidence/grafana-dashboard.png) shows the four panels with collected data. The [Firing alert screenshot](evidence/grafana-alert-firing.png) shows the result of the controlled test.
 - Alert provisioning is in [bookstore-alert.yml](monitoring/grafana/bookstore-alert.yml). Prometheus scrape settings are in [prometheus.yml](prometheus/prometheus.yml).
