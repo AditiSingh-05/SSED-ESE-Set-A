@@ -78,6 +78,7 @@ To reproduce the alert in a disposable bookstore namespace, keep a direct loopba
 
 - Deployment, registry manifests, API and persistence verification are recorded in [deployment.txt](evidence/deployment.txt).
 - Screenshots and the dashboard JSON export are in [evidence](evidence/).
+- The [dashboard](evidence/grafana-dashboard.png) shows the four panels with collected data. The [Firing alert screenshot](evidence/grafana-alert-firing.png) shows the result of the controlled test.
 - Alert provisioning is in [bookstore-alert.yml](monitoring/grafana/bookstore-alert.yml). Prometheus scrape settings are in [prometheus.yml](prometheus/prometheus.yml).
 - Grafana loads the dashboard, data source and alert from configuration files at startup. [Grafana alert provisioning documentation](https://grafana.com/docs/grafana/latest/alerting/set-up/provision-alerting-resources/file-provisioning/)
 - Assignment source is the [official Set A repository](https://github.com/atindeRR/SSED-ESE-Set-A).

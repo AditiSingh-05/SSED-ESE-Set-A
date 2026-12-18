@@ -1,0 +1,60 @@
+Set A live deployment verification | 2026-12-18 04:23:06Z
+Catalogue HTTP 200: [{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:13:02.847Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:13:02.847Z"}]
+Demo order HTTP 201: {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797567787110"}
+Published frontend manifest: http://127.0.0.1:5000/v2/set-a-bookstore-frontend/manifests/1.0.0 | sha256:48223c620059a960390004743f6c4fdecf33ec0ee6b32bef0dd3adfca75b69e0
+Published backend manifest: http://127.0.0.1:5000/v2/set-a-bookstore-backend/manifests/1.0.0 | sha256:1d88d37f221c68905ec077181315d6c235e7816c6c3a283abae27ffb14ded114
+Created test record ID 3 before database replacement.
+Controlled database outage produced 100 HTTP 500 responses from 100 requests through the internal backend forward.
+Persistence verified after DB Pod replacement: record 3 retained.
+Sustained test traffic recorded 40 HTTP 500 responses across multiple scrape intervals.
+
+Kubernetes resources after recovery
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/backend-544f58bb7c-p8jsp              1/1     Running   0          12m
+pod/db-6d94f4449b-8bts6                   1/1     Running   0          30s
+pod/frontend-655c6b5f98-kq9nt             1/1     Running   0          12m
+pod/grafana-79c68b8f65-sdlg9              1/1     Running   0          3m2s
+pod/kube-state-metrics-659d47fb45-x8x4l   1/1     Running   0          9m11s
+pod/prometheus-64f6756c5c-wqdm5           1/1     Running   0          9m12s
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend              ClusterIP   10.96.189.237   <none>        3000/TCP       12m
+service/db                   ClusterIP   10.96.117.25    <none>        5432/TCP       12m
+service/frontend             NodePort    10.96.214.30    <none>        80:30082/TCP   12m
+service/grafana              ClusterIP   10.96.166.133   <none>        3000/TCP       11m
+service/kube-state-metrics   ClusterIP   10.96.174.75    <none>        8080/TCP       11m
+service/prometheus           ClusterIP   10.96.84.149    <none>        9090/TCP       11m
+
+NAME                                      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/bookstore-db-data   Bound    pvc-1e03d568-f6c6-4a51-b3a7-9da499034649   1Gi        RWO            standard       <unset>                 12m
+
+Published image deploy references
+DEPLOYMENT   IMAGE
+frontend     localhost:5000/set-a-bookstore-frontend:1.0.0
+backend      localhost:5000/set-a-bookstore-backend:1.0.0
+
+Backend metrics endpoint
+HTTP 200
+process_cpu_seconds_total 8.845375
+http_requests_total{method="GET",route="/api/books",status_code="200"} 47
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 3
+http_requests_total{method="POST",route="/api/books",status_code="201"} 1
+http_requests_total{method="GET",route="/api/books",status_code="500"} 141
+
+Prometheus target status
+
+scrapeUrl : http://backend.bookstore.svc.cluster.local:3000/metrics
+health    : up
+lastError :
+
+scrapeUrl : http://kube-state-metrics.bookstore.svc.cluster.local:8080/metrics
+health    : up
+lastError :
+
+scrapeUrl : https://kubernetes.default.svc:443/api/v1/nodes/ssed-preflight-control-plane/proxy/metrics/cadvisor
+health    : up
+lastError :
+
+
+PromQL results captured in the accompanying Prometheus screenshots.
+Grafana alert firing confirmed via live rule API at 2026-12-18 04:26:42Z.
